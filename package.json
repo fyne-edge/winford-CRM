@@ -1,0 +1,13 @@
+{
+  "name": "winforth-crm",
+  "version": "0.1.0",
+  "description": "CRM for Winforth Luxury Real Estate — leads, pipeline, inventory, tasks and an owner briefing API for the future voice manager.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "dev": "node --no-warnings --watch server/index.js",
+    "reset": "rm -f data/winforth.db* && echo 'Database reset — sample data will be re-seeded on next start.'"
+  }
+}

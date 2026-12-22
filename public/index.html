@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Winforth CRM</title>
+  <link rel="icon" href="/img/logo.png" />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="modulepreload" href="/app.js" />
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTimeout(() => document.documentElement.classList.add('ready'), 5000); // never leave the splash up
+  </script>
+  <style>
+    /* Boot screen: inline so it paints before anything else loads. The app stays hidden until its first page is built. */
+    html:not(.ready) .app { opacity: 0; }
+    .app { transition: opacity .3s ease; }
+    .boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #f3f6f5; transition: opacity .35s ease, visibility .35s; }
+    html[data-theme='dark'] .boot { background: #0b1110; }
+    html.ready .boot { opacity: 0; visibility: hidden; pointer-events: none; }
+    .boot img { width: 58px; height: 58px; border-radius: 17px; background: #0f3b2b; padding: 9px; box-shadow: 0 14px 34px rgba(15,59,43,.25); animation: boot 1.3s ease-in-out infinite; }
+    @keyframes boot { 50% { transform: scale(.93); opacity: .75; } }
+  </style>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="boot" aria-hidden="true"><img src="/img/logo.png" alt="" /></div>
+  <div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
+  <div class="app">
+    <header class="nav">
+      <a class="logo" href="#/"><img src="/img/logo.png" alt="" /><div>winforth<small>Luxury Real Estate</small></div></a>
+      <nav class="tabs" id="nav"></nav>
+      <div class="nav-right">
+        <div class="nav-tools">
+          <button class="icon-btn" id="open-search" title="Search  ⌘K"></button>
+          <button class="icon-btn" id="open-notif" title="Notifications"></button>
+          <button class="icon-btn" id="theme-toggle" title="Toggle dark mode"></button>
+        </div>
+        <button class="me" id="me"></button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer"></aside>
+  <div class="palette" id="palette">
+    <div class="in"><span id="pal-ic"></span><input id="pal-input" placeholder="Search clients, properties, deals…" autocomplete="off" /><kbd>esc</kbd></div>
+    <div class="res" id="pal-res"></div>
+  </div>
+  <div class="pop" id="notif"></div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
