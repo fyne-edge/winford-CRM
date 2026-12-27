@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DB_PATH = process.env.WINFORTH_DB || join(__dirname, '..', 'data', 'winforth.db');
+// On Vercel only /tmp is writable, and it is wiped whenever the function restarts (demo mode).
+const DB_PATH = process.env.WINFORTH_DB
+  || (process.env.VERCEL ? '/tmp/winforth.db' : join(__dirname, '..', 'data', 'winforth.db'));
 
 mkdirSync(dirname(DB_PATH), { recursive: true });
 const fresh = !existsSync(DB_PATH);

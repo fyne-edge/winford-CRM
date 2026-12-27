@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, dirname, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { db, META, logEvent, stageProbability } from './db.js';
 import { buildBriefing, answer, getMetrics, aed } from './briefing.js';
 
@@ -228,7 +228,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 // HTML, CSS and JS are revalidated on every load (cheap 304s) so edits show up immediately.
 const LONG_CACHE = new Set(['.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2', '.svg']);
 
-createServer(async (req, res) => {
+export async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname.startsWith('/api/')) {
@@ -237,7 +237,8 @@ createServer(async (req, res) => {
       let body = {};
       if (['POST', 'PUT'].includes(req.method)) {
         let raw = ''; for await (const chunk of req) raw += chunk;
-        body = raw ? JSON.parse(raw) : {};
+        // Vercel may have already read the body into req.body
+        body = raw ? JSON.parse(raw) : (req.body && typeof req.body === 'object' ? req.body : {});
       }
       const out = await r.handler(body, url.searchParams, req, url.pathname.match(r.re).groups || {});
       res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
@@ -259,4 +260,9 @@ createServer(async (req, res) => {
     res.end(JSON.stringify({ error: e.message }));
     if (!e.status) console.error(e);
   }
-}).listen(PORT, () => console.log(`\n  Winforth CRM running → http://localhost:${PORT}\n`));
+}
+
+// Run a local server only when started directly (`npm start`); on Vercel, api/index.js imports handle().
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  createServer(handle).listen(PORT, () => console.log(`\n  Winforth CRM running → http://localhost:${PORT}\n`));
+}

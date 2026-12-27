@@ -4,7 +4,7 @@
   "description": "CRM for Winforth Luxury Real Estate — leads, pipeline, inventory, tasks and an owner briefing API for the future voice manager.",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "start": "node --no-warnings server/index.js",
     "dev": "node --no-warnings --watch server/index.js",
